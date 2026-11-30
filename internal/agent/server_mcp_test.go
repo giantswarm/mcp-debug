@@ -63,3 +63,28 @@ func TestMCPServerAdvertisesIcon(t *testing.T) {
 		t.Errorf("serverInfo.icons = %v, want the Giant Swarm icon", got)
 	}
 }
+
+// Every tool states all four hints; only call_tool, which runs any tool of
+// the connected server, may change anything.
+func TestMCPToolAnnotations(t *testing.T) {
+	ms, err := NewMCPServer(nil, "streamable-http", nil, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	tools := ms.mcpServer.ListTools()
+	if len(tools) != 9 {
+		t.Fatalf("got %d tools, want 9", len(tools))
+	}
+	for name, registered := range tools {
+		a := registered.Tool.Annotations
+		if a.ReadOnlyHint == nil || a.DestructiveHint == nil || a.IdempotentHint == nil || a.OpenWorldHint == nil {
+			t.Errorf("%s: a hint is unset: %+v", name, a)
+			continue
+		}
+		readOnly := name != "call_tool"
+		if *a.ReadOnlyHint != readOnly || *a.DestructiveHint == readOnly || *a.IdempotentHint != readOnly || !*a.OpenWorldHint {
+			t.Errorf("%s: readOnly=%t destructive=%t idempotent=%t openWorld=%t, want readOnly=%t",
+				name, *a.ReadOnlyHint, *a.DestructiveHint, *a.IdempotentHint, *a.OpenWorldHint, readOnly)
+		}
+	}
+}
