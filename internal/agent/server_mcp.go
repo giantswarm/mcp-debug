@@ -80,24 +80,28 @@ func (m *MCPServer) httpHandler() http.Handler {
 func (m *MCPServer) registerTools() {
 	// List tools
 	listToolsTool := mcp.NewTool("list_tools",
+		readsConnectedServer(),
 		mcp.WithDescription("List all available tools from connected MCP servers"),
 	)
 	m.mcpServer.AddTool(listToolsTool, m.handleListTools)
 
 	// List resources
 	listResourcesTool := mcp.NewTool("list_resources",
+		readsConnectedServer(),
 		mcp.WithDescription("List all available resources from connected MCP servers"),
 	)
 	m.mcpServer.AddTool(listResourcesTool, m.handleListResources)
 
 	// List prompts
 	listPromptsTool := mcp.NewTool("list_prompts",
+		readsConnectedServer(),
 		mcp.WithDescription("List all available prompts from connected MCP servers"),
 	)
 	m.mcpServer.AddTool(listPromptsTool, m.handleListPrompts)
 
 	// Describe tool
 	describeToolTool := mcp.NewTool("describe_tool",
+		readsConnectedServer(),
 		mcp.WithDescription("Get detailed information about a specific tool"),
 		mcp.WithString("name",
 			mcp.Required(),
@@ -108,6 +112,7 @@ func (m *MCPServer) registerTools() {
 
 	// Describe resource
 	describeResourceTool := mcp.NewTool("describe_resource",
+		readsConnectedServer(),
 		mcp.WithDescription("Get detailed information about a specific resource"),
 		mcp.WithString("uri",
 			mcp.Required(),
@@ -118,6 +123,7 @@ func (m *MCPServer) registerTools() {
 
 	// Describe prompt
 	describePromptTool := mcp.NewTool("describe_prompt",
+		readsConnectedServer(),
 		mcp.WithDescription("Get detailed information about a specific prompt"),
 		mcp.WithString("name",
 			mcp.Required(),
@@ -128,6 +134,7 @@ func (m *MCPServer) registerTools() {
 
 	// Call tool
 	callToolTool := mcp.NewTool("call_tool",
+		forwardsToolCall(),
 		mcp.WithDescription("Execute a tool with the given arguments"),
 		mcp.WithString("name",
 			mcp.Required(),
@@ -141,6 +148,7 @@ func (m *MCPServer) registerTools() {
 
 	// Get resource
 	getResourceTool := mcp.NewTool("get_resource",
+		readsConnectedServer(),
 		mcp.WithDescription("Retrieve the contents of a resource"),
 		mcp.WithString("uri",
 			mcp.Required(),
@@ -151,6 +159,7 @@ func (m *MCPServer) registerTools() {
 
 	// Get prompt
 	getPromptTool := mcp.NewTool("get_prompt",
+		readsConnectedServer(),
 		mcp.WithDescription("Get a prompt with the given arguments"),
 		mcp.WithString("name",
 			mcp.Required(),
@@ -161,4 +170,26 @@ func (m *MCPServer) registerTools() {
 		),
 	)
 	m.mcpServer.AddTool(getPromptTool, m.handleGetPrompt)
+}
+
+// readsConnectedServer annotates a tool that only reads from the connected
+// MCP server, whose contents mcp-debug does not control.
+func readsConnectedServer() mcp.ToolOption {
+	return mcp.WithToolAnnotation(mcp.ToolAnnotation{
+		ReadOnlyHint:    new(true),
+		DestructiveHint: new(false),
+		IdempotentHint:  new(true),
+		OpenWorldHint:   new(true),
+	})
+}
+
+// forwardsToolCall annotates call_tool: it runs any tool of the connected
+// server, so it may change or destroy anything that tool can.
+func forwardsToolCall() mcp.ToolOption {
+	return mcp.WithToolAnnotation(mcp.ToolAnnotation{
+		ReadOnlyHint:    new(false),
+		DestructiveHint: new(true),
+		IdempotentHint:  new(false),
+		OpenWorldHint:   new(true),
+	})
 }
