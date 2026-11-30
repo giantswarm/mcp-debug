@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/giantswarm/mcp-toolkit/brand"
+	brandmcpgo "github.com/giantswarm/mcp-toolkit/brand/mcpgo"
 	"github.com/mark3labs/mcp-go/mcp"
 )
 
@@ -58,7 +58,7 @@ func TestMCPServerAdvertisesIcon(t *testing.T) {
 	if !ok {
 		t.Fatalf("initialize result: got %T", resp.Result)
 	}
-	want := brand.GiantSwarmIcon()
+	want := brandmcpgo.GiantSwarmIcon()
 	if got := result.ServerInfo.Icons; len(got) != 1 || got[0].Src != want.Src || got[0].MIMEType != want.MIMEType {
 		t.Errorf("serverInfo.icons = %v, want the Giant Swarm icon", got)
 	}
