@@ -10,7 +10,7 @@ require (
 	github.com/giantswarm/mcp-toolkit v0.18.0
 	github.com/giantswarm/pagekit v0.3.8
 	github.com/giantswarm/selfupdate-cosign v0.3.30
-	github.com/mark3labs/mcp-go v1.7.1-0.20261203111255-655425f9a438
+	github.com/mark3labs/mcp-go v1.8.0
 	github.com/spf13/cobra v1.10.2
 )
 
