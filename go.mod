@@ -7,7 +7,7 @@ toolchain go1.27.5
 require (
 	github.com/chzyer/readline v1.5.1
 	github.com/giantswarm/go-selfupdate v1.7.7
-	github.com/giantswarm/mcp-toolkit v0.23.5
+	github.com/giantswarm/mcp-toolkit v0.23.6
 	github.com/giantswarm/pagekit v0.4.0
 	github.com/giantswarm/selfupdate-cosign v0.3.31
 	github.com/mark3labs/mcp-go v1.10.0
